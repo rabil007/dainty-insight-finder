@@ -1,4 +1,4 @@
-import { mkdir, readFile, unlink, writeFile } from "node:fs/promises";
+import { mkdir, readdir, readFile, unlink, writeFile } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import path from "node:path";
 import sharp from "sharp";
@@ -15,6 +15,7 @@ import {
   isSafeRelativeUploadPath,
   resolveHostingerUploadsDir,
   resolvePersistentUploadsDir,
+  uploadFamilyMatcher,
 } from "@/lib/uploads-path";
 import { logError } from "@/lib/logger.server";
 
@@ -89,13 +90,14 @@ export async function saveUploadedImageFromPayload(
   const dir = path.join(uploadsWriteRoot(), subdir);
   await mkdir(dir, { recursive: true });
 
-  const originalPath = path.join(dir, originalFilename);
-  await writeFile(originalPath, buffer);
-
+  // Decode before writing anything so a corrupt upload leaves no files behind.
   const metadata = await sharp(buffer, { failOn: "error" }).metadata();
   const sourceWidth =
     metadata.orientation && metadata.orientation >= 5 ? metadata.height : metadata.width;
   if (!sourceWidth) throw new Error("Uploaded image width could not be determined");
+
+  const originalPath = path.join(dir, originalFilename);
+  await writeFile(originalPath, buffer);
 
   const maximumOutputWidth = Math.min(sourceWidth, 1440);
   const widths = [
@@ -106,15 +108,24 @@ export async function saveUploadedImageFromPayload(
   ].sort((a, b) => a - b);
 
   const variantFiles: Array<{ filename: string; fullPath: string }> = [];
-  for (const width of widths) {
-    const filename = `${uploadId}-${width}.webp`;
-    const fullPath = path.join(dir, filename);
-    await sharp(buffer, { failOn: "error" })
-      .rotate()
-      .resize({ width, withoutEnlargement: true })
-      .webp({ quality: 82, effort: 4 })
-      .toFile(fullPath);
-    variantFiles.push({ filename, fullPath });
+  try {
+    for (const width of widths) {
+      const filename = `${uploadId}-${width}.webp`;
+      const fullPath = path.join(dir, filename);
+      await sharp(buffer, { failOn: "error" })
+        .rotate()
+        .resize({ width, withoutEnlargement: true })
+        .webp({ quality: 82, effort: 4 })
+        .toFile(fullPath);
+      variantFiles.push({ filename, fullPath });
+    }
+  } catch (error) {
+    await Promise.all(
+      [originalPath, ...variantFiles.map((variant) => variant.fullPath)].map((file) =>
+        unlink(file).catch(() => undefined),
+      ),
+    );
+    throw error;
   }
 
   try {
@@ -190,17 +201,49 @@ export async function copyUploadedProductImage(sourceImagePath: string): Promise
   return `/uploads/products/${filename}`;
 }
 
+async function deleteMatchingFiles(dir: string, matches: (name: string) => boolean) {
+  let names: string[];
+  try {
+    names = await readdir(dir);
+  } catch {
+    return;
+  }
+  await Promise.all(
+    names.filter(matches).map((name) =>
+      unlink(path.join(dir, name)).catch(() => {
+        // ignore files removed concurrently
+      }),
+    ),
+  );
+}
+
+/**
+ * Delete a stored upload together with the other files written for it
+ * (the `-original` file and every resized WebP width), from the persistent
+ * uploads folder and the built public mirror.
+ */
 export async function deleteUploadedImage(imagePath: string | null | undefined) {
   if (!imagePath || !imagePath.startsWith("/uploads/")) return;
 
   const relative = imagePath.replace(/^\/uploads\//, "");
-  const filePath = resolveUploadFile(relative);
-  if (!filePath) return;
+  if (!isSafeRelativeUploadPath(relative)) return;
 
-  try {
-    await unlink(filePath);
-  } catch {
-    // ignore missing files
+  const filePath = resolveUploadFile(relative);
+  if (filePath) {
+    try {
+      await unlink(filePath);
+    } catch {
+      // ignore missing files
+    }
+  }
+
+  const subdir = path.posix.dirname(relative);
+  const matches = uploadFamilyMatcher(path.posix.basename(relative));
+  const familyRoots = [uploadsWriteRoot(), path.join(getAppRoot(), "dist", "public", "uploads")];
+  for (const root of familyRoots) {
+    const dir = path.join(root, subdir);
+    if (!isPathInsideRoot(path.join(dir, "x"), root)) continue;
+    await deleteMatchingFiles(dir, matches);
   }
 }
 

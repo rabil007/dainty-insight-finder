@@ -6,6 +6,7 @@ import {
   isSafeRelativeUploadPath,
   resolveHostingerUploadsDir,
   resolvePersistentUploadsDir,
+  uploadFamilyMatcher,
 } from "@/lib/uploads-path";
 
 describe("resolveHostingerUploadsDir", () => {
@@ -95,5 +96,30 @@ describe("upload path safety", () => {
     const root = path.join("/var", "uploads");
     expect(isPathInsideRoot(path.join(root, "products", "a.jpg"), root)).toBe(true);
     expect(isPathInsideRoot(path.join("/var", "other", "a.jpg"), root)).toBe(false);
+  });
+});
+
+describe("uploadFamilyMatcher", () => {
+  it("matches the original and every width written for the same upload", () => {
+    const matches = uploadFamilyMatcher("rose-box-1712345678901-1440.webp");
+    expect(matches("rose-box-1712345678901-1440.webp")).toBe(true);
+    expect(matches("rose-box-1712345678901-640.webp")).toBe(true);
+    expect(matches("rose-box-1712345678901-1200.webp")).toBe(true);
+    expect(matches("rose-box-1712345678901-original.jpg")).toBe(true);
+    expect(matches("rose-box-1712345678902-640.webp")).toBe(false);
+    expect(matches("other-1712345678901-640.webp")).toBe(false);
+  });
+
+  it("matches duplicated product copies by their own id", () => {
+    const matches = uploadFamilyMatcher("copy-1712345678901-a1b2c3-960.webp");
+    expect(matches("copy-1712345678901-a1b2c3-640.webp")).toBe(true);
+    expect(matches("copy-1712345678901-zz9999-640.webp")).toBe(false);
+  });
+
+  it("only matches the exact file for hand-named images", () => {
+    const matches = uploadFamilyMatcher("hamper-1.webp");
+    expect(matches("hamper-1.webp")).toBe(true);
+    expect(matches("hamper-2.webp")).toBe(false);
+    expect(uploadFamilyMatcher("hampers.jpg")("hampers-640.webp")).toBe(false);
   });
 });

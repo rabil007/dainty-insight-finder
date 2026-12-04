@@ -30,12 +30,11 @@ export const saveAdminCategory = createServerFn({ method: "POST" })
       imagePath = data.existingImagePath;
     }
 
-    if (data.image) {
-      imagePath = await saveUploadedImageFromPayload(data.image, "categories");
-      if (data.existingImagePath && data.existingImagePath !== imagePath) {
-        await deleteUploadedImage(data.existingImagePath);
-      }
-    }
+    // Remove the old image only after the row points at the new one.
+    const uploadedImagePath = data.image
+      ? await saveUploadedImageFromPayload(data.image, "categories")
+      : null;
+    if (uploadedImagePath) imagePath = uploadedImagePath;
 
     if (!imagePath) {
       throw new Error("Category image is required");
@@ -52,18 +51,28 @@ export const saveAdminCategory = createServerFn({ method: "POST" })
       sortOrder: data.sortOrder,
     };
 
-    const existing = await db
-      .select()
-      .from(categoriesTable)
-      .where(eq(categoriesTable.id, data.id))
-      .limit(1);
-    if (existing[0]) {
-      await db.update(categoriesTable).set(values).where(eq(categoriesTable.id, data.id));
-    } else {
-      await db.insert(categoriesTable).values({ id: data.id, ...values });
+    let previousImagePath: string | null = null;
+    try {
+      const existing = await db
+        .select()
+        .from(categoriesTable)
+        .where(eq(categoriesTable.id, data.id))
+        .limit(1);
+      if (existing[0]) {
+        previousImagePath = existing[0].imagePath;
+        await db.update(categoriesTable).set(values).where(eq(categoriesTable.id, data.id));
+      } else {
+        await db.insert(categoriesTable).values({ id: data.id, ...values });
+      }
+    } catch (error) {
+      if (uploadedImagePath) await deleteUploadedImage(uploadedImagePath);
+      throw error;
     }
 
     clearDataCache();
+    if (uploadedImagePath && previousImagePath && previousImagePath !== uploadedImagePath) {
+      await deleteUploadedImage(previousImagePath);
+    }
     return { id: data.id };
   });
 

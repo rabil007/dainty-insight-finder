@@ -182,12 +182,12 @@ export const saveAdminProduct = createServerFn({ method: "POST" })
       imagePath = data.existingImagePath;
     }
 
-    if (data.image) {
-      imagePath = await saveUploadedImageFromPayload(data.image, "products");
-      if (data.existingImagePath && data.existingImagePath !== imagePath) {
-        await deleteUploadedImage(data.existingImagePath);
-      }
-    }
+    // The new image is written first; the old one is removed only after the row
+    // points at the new path, so a failed save never leaves a missing image.
+    const uploadedImagePath = data.image
+      ? await saveUploadedImageFromPayload(data.image, "products")
+      : null;
+    if (uploadedImagePath) imagePath = uploadedImagePath;
 
     if (!imagePath) {
       throw new Error("Product image is required");
@@ -230,6 +230,9 @@ export const saveAdminProduct = createServerFn({ method: "POST" })
 
         await db.update(productsTable).set(values).where(eq(productsTable.id, id));
         clearDataCache();
+        if (uploadedImagePath && existing[0].imagePath !== uploadedImagePath) {
+          await deleteUploadedImage(existing[0].imagePath);
+        }
         return { id };
       }
 
@@ -266,6 +269,7 @@ export const saveAdminProduct = createServerFn({ method: "POST" })
         .limit(1);
       return { id: rows[0]!.id };
     } catch (error) {
+      if (uploadedImagePath) await deleteUploadedImage(uploadedImagePath);
       if (isDuplicateKeyError(error)) {
         throw new Error("A product with this slug already exists. Change the product name.");
       }
