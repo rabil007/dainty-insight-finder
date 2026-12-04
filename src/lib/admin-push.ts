@@ -89,11 +89,7 @@ export function vapidPublicKeyToUint8Array(base64Url: string): Uint8Array<ArrayB
 }
 
 export type AdminPushSupportState =
-  | "unsupported"
-  | "needs_install"
-  | "available"
-  | "permission_denied"
-  | "not_configured";
+  "unsupported" | "needs_install" | "available" | "permission_denied" | "not_configured";
 
 export type PushDeliveryFailureCategory =
   | "vapid_auth"

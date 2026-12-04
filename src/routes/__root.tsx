@@ -45,7 +45,7 @@ function NotFoundComponent() {
   );
 }
 
-function ErrorComponent({ reset }: { error: Error; reset: () => void }) {
+function ErrorComponent({ reset }: { reset: () => void }) {
   const router = useRouter();
 
   return (

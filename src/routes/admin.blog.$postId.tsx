@@ -12,6 +12,7 @@ import { useUnsavedChangesGuard } from "@/hooks/useUnsavedChangesGuard";
 import { parseAdminBlogPostId } from "@/lib/admin-blog";
 import { adminBlogPostSchema } from "@/lib/admin-schemas";
 import { getAdminBlogPost, saveAdminBlogPost } from "@/lib/api/admin/blog";
+import { errorMessage } from "@/lib/utils";
 
 export const Route = createFileRoute("/admin/blog/$postId")({
   loader: async ({ params }) => {
@@ -23,7 +24,9 @@ export const Route = createFileRoute("/admin/blog/$postId")({
   errorComponent: ({ error, reset }) => (
     <div className="max-w-3xl space-y-4">
       <h1 className="font-display text-3xl italic">Blog post</h1>
-      <p className="text-sm text-destructive">{error.message}</p>
+      <p className="text-sm text-destructive">
+        {errorMessage(error, "The blog post could not be loaded.")}
+      </p>
       <button type="button" className="text-sm underline" onClick={reset}>
         Try again
       </button>
