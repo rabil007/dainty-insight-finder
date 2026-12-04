@@ -4,15 +4,15 @@ Production schema and Drizzle migration history are **not currently in sync**. T
 
 ## Commands
 
-| Command | Purpose |
-| --- | --- |
-| `npm run db:ensure` | Idempotent additive reconciliation. Creates missing tables, columns, and unique indexes. Never drops, truncates, seeds, or resets passwords. |
-| `npm run db:verify` | Read-only check that the live database matches the current app schema. Exit `0` if current, non-zero if outdated. |
-| `npm run db:migrate` | Drizzle Kit migrator. **Not safe for production today.** |
-| `npm run db:seed` | Explicit catalog/admin seed. **Never** part of routine production deploy. |
-| `npm run build:app` | Vite/Nitro compile only. No database access. Used by GitHub CI. |
-| `npm run build` | Hostinger Build Command. Runs `db:ensure` → `db:verify` → `build:app`. Stops if schema reconciliation or verification fails. |
-| `npm run deploy:hostinger` | Alias of `npm run build`. Hostinger’s UI only exposes `npm run build`. |
+| Command                    | Purpose                                                                                                                                      |
+| -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `npm run db:ensure`        | Idempotent additive reconciliation. Creates missing tables, columns, and unique indexes. Never drops, truncates, seeds, or resets passwords. |
+| `npm run db:verify`        | Read-only check that the live database matches the current app schema. Exit `0` if current, non-zero if outdated.                            |
+| `npm run db:migrate`       | Drizzle Kit migrator. **Not safe for production today.** Blocked unless `ALLOW_DRIZZLE_KIT=1` is set; `db:generate` is blocked the same way. |
+| `npm run db:seed`          | Explicit catalog/admin seed. **Never** part of routine production deploy.                                                                    |
+| `npm run build:app`        | Vite/Nitro compile only. No database access. Used by GitHub CI.                                                                              |
+| `npm run build`            | Hostinger Build Command. Runs `db:ensure` → `db:verify` → `build:app`. Stops if schema reconciliation or verification fails.                 |
+| `npm run deploy:hostinger` | Alias of `npm run build`. Hostinger’s UI only exposes `npm run build`.                                                                       |
 
 ## Why production drifted
 

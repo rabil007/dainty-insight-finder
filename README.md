@@ -74,7 +74,7 @@ npm run db:verify
 npm run db:seed
 ```
 
-`npm run db:migrate` is the Drizzle Kit migrator. **Do not run it on production** until migration history is reconciled. See `docs/database.md`.
+`npm run db:migrate` is the Drizzle Kit migrator. **Do not run it on production** until migration history is reconciled. It (and `db:generate`) refuses to run unless `ALLOW_DRIZZLE_KIT=1` is set. See `docs/database.md`.
 
 Optional: `npm run db:studio` opens Drizzle Studio.
 

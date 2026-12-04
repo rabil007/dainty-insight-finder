@@ -16,6 +16,7 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run lint
+      - run: npm run typecheck
       - run: npm run test
       # Compile only. `npm run build` also reconciles/verifies MySQL and is
       # reserved for Hostinger (and local builds with DATABASE_URL).
