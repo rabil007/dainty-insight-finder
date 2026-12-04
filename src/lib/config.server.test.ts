@@ -25,4 +25,11 @@ describe("parseServerConfig", () => {
       }),
     ).toMatchObject({ nodeEnv: "production", siteUrl: "https://example.com" });
   });
+
+  it("defaults to one trusted proxy hop", () => {
+    expect(parseServerConfig({ NODE_ENV: "development" }).trustedProxyHops).toBe(1);
+    expect(
+      parseServerConfig({ NODE_ENV: "development", TRUSTED_PROXY_HOPS: "0" }).trustedProxyHops,
+    ).toBe(0);
+  });
 });

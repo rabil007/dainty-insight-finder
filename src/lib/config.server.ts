@@ -24,6 +24,9 @@ const serverEnvSchema = z
     ADMIN_SESSION_SECRET: z.string().trim().min(32).optional(),
     UPLOADS_DIR: z.string().trim().min(1).optional(),
     VITE_SITE_URL: z.string().trim().url().optional(),
+    // Reverse proxies in front of Node that append to X-Forwarded-For.
+    // Hostinger runs one; set 0 when Node is exposed directly.
+    TRUSTED_PROXY_HOPS: z.coerce.number().int().min(0).max(5).default(1),
   })
   .superRefine((env, ctx) => {
     if (env.NODE_ENV !== "production") return;
@@ -44,6 +47,7 @@ export type ServerConfig = {
   adminSessionSecret?: string;
   uploadsDir?: string;
   siteUrl?: string;
+  trustedProxyHops: number;
 };
 
 export function parseServerConfig(env: NodeJS.ProcessEnv): ServerConfig {
@@ -58,6 +62,7 @@ export function parseServerConfig(env: NodeJS.ProcessEnv): ServerConfig {
     adminSessionSecret: result.data.ADMIN_SESSION_SECRET,
     uploadsDir: result.data.UPLOADS_DIR,
     siteUrl: result.data.VITE_SITE_URL,
+    trustedProxyHops: result.data.TRUSTED_PROXY_HOPS,
   };
 }
 

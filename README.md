@@ -44,6 +44,10 @@ ADMIN_PASSWORD=choose-a-strong-password
 # Default on Hostinger: ../uploads next to the nodejs app folder
 # UPLOADS_DIR=/absolute/path/to/uploads
 
+# Optional: reverse proxies in front of Node that append to X-Forwarded-For.
+# Rate limits read the client IP from the right-most trusted hop. Default 1.
+# TRUSTED_PROXY_HOPS=1
+
 # Optional analytics
 # VITE_GA_ID=G-XXXXXXXX
 

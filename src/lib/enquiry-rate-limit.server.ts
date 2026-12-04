@@ -1,10 +1,9 @@
 import { and, eq, isNull, lt, or } from "drizzle-orm";
-import { getRequestHeader, getRequestIP } from "@tanstack/react-start/server";
 
 import { getDb, isDatabaseConfigured } from "@/db/index.server";
+import { getTrustedClientIp } from "@/lib/client-ip.server";
 import { adminLoginAttempts } from "@/db/schema";
 import {
-  clientIpFromHeaders,
   isRateLimited,
   isStaleRateLimitRecord,
   nextFailureState,
@@ -80,15 +79,7 @@ async function saveRecord(key: string, record: RateLimitRecord) {
 }
 
 export function getEnquiryClientIp() {
-  try {
-    const forwarded = getRequestIP({ xForwardedFor: true });
-    if (forwarded) return forwarded.slice(0, 128);
-    return clientIpFromHeaders({
-      get: (name: string) => getRequestHeader(name) ?? null,
-    });
-  } catch {
-    return "unknown";
-  }
+  return getTrustedClientIp();
 }
 
 export async function checkEnquiryRateLimit(ip: string): Promise<string | null> {

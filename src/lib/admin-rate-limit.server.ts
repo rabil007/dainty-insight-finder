@@ -1,13 +1,12 @@
 import { and, eq, isNull, lt, or } from "drizzle-orm";
-import { getRequestHeader, getRequestIP } from "@tanstack/react-start/server";
 
 import { getDb, isDatabaseConfigured } from "@/db/index.server";
+import { getTrustedClientIp } from "@/lib/client-ip.server";
 import { adminLoginAttempts } from "@/db/schema";
 import {
   RATE_LIMIT_MESSAGE,
   RATE_LIMITS,
   buildAttemptKeys,
-  clientIpFromHeaders,
   isRateLimited,
   isStaleRateLimitRecord,
   nextFailureState,
@@ -99,15 +98,7 @@ async function deleteRecord(scope: RateLimitScope, key: string) {
 }
 
 export function getLoginClientIp() {
-  try {
-    const forwarded = getRequestIP({ xForwardedFor: true });
-    if (forwarded) return forwarded.slice(0, 128);
-    return clientIpFromHeaders({
-      get: (name: string) => getRequestHeader(name) ?? null,
-    });
-  } catch {
-    return "unknown";
-  }
+  return getTrustedClientIp();
 }
 
 export async function checkLoginRateLimit(ip: string, email: string): Promise<string | null> {
