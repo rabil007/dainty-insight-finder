@@ -35,6 +35,10 @@ export function buildProductStructuredData(product: CatalogProduct, description:
             priceCurrency: "INR",
             price,
             url,
+            // Every piece is handcrafted to order once the brief is agreed.
+            availability: "https://schema.org/MadeToOrder",
+            itemCondition: "https://schema.org/NewCondition",
+            seller: businessReference(),
           },
         }
       : {}),
