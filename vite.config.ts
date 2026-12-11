@@ -85,6 +85,10 @@ export default defineConfig({
       "/og-image.jpg": { headers: { "cache-control": "public, max-age=604800" } },
       "/logo.jpg": { headers: { "cache-control": "public, max-age=604800" } },
     },
+    // Ship .br/.gz copies of JS, CSS and other text assets; Nitro serves them when
+    // the browser accepts them (the main JS bundle drops from ~490 KB to ~130 KB).
+    // Also outside the wrapper's narrowed type (covered by the directive on routeRules).
+    compressPublicAssets: { gzip: true, brotli: true },
     // Hostinger requires a non-hidden output dir (`.output` is not detected).
     output: {
       dir: "dist",

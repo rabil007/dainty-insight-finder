@@ -1,6 +1,7 @@
 import { renderErrorPage } from "./lib/error-page";
 import { getServerConfig } from "./lib/config.server";
 import { createErrorId, logError } from "./lib/logger.server";
+import { compressResponse } from "./lib/html-compression";
 
 type ServerEntry = {
   fetch: (request: Request, env: unknown, ctx: unknown) => Promise<Response> | Response;
@@ -74,9 +75,9 @@ export default {
       getServerConfig();
       const handler = await getServerEntry();
       const response = await handler.fetch(request, env, ctx);
-      return withSecurityHeaders(
+      return compressResponse(
         request,
-        await normalizeCatastrophicSsrResponse(request, response),
+        withSecurityHeaders(request, await normalizeCatastrophicSsrResponse(request, response)),
       );
     } catch (error) {
       const errorId = createErrorId();

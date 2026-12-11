@@ -27,7 +27,13 @@ describe("product structured data", () => {
     expect(
       buildProductStructuredData({ ...product, priceFrom: "₹1,500" }, "description"),
     ).toMatchObject({
-      offers: { price: "1500", priceCurrency: "INR" },
+      offers: {
+        price: "1500",
+        priceCurrency: "INR",
+        availability: "https://schema.org/MadeToOrder",
+        itemCondition: "https://schema.org/NewCondition",
+        seller: { name: "DaintyHand" },
+      },
     });
     expect(parseProductPrice("Contact us")).toBeUndefined();
     expect(parseProductPrice("0")).toBeUndefined();

@@ -7,6 +7,7 @@ import { PageShell } from "@/components/site/PageShell";
 import { site, siteUrl } from "@/lib/site";
 import { useSiteContact } from "@/hooks/useSiteContact";
 import { trackEvent } from "@/lib/analytics";
+import { submitEnquiry } from "@/lib/api/enquiries";
 
 const serviceOptions = [
   "Hamper",
@@ -142,10 +143,47 @@ function CustomPage() {
     return lines.join("\n");
   }
 
+  /**
+   * Keep a copy of the brief in the Admin enquiries inbox so the lead is not lost
+   * when the visitor closes WhatsApp without sending. Best-effort: WhatsApp still
+   * opens straight away and a failed save never blocks the visitor.
+   */
+  function saveBrief(data: CustomOrderForm) {
+    const message = [
+      `Custom order brief: ${data.service}`,
+      `Delivery location: ${data.location}`,
+      "",
+      data.notes,
+    ]
+      .join("\n")
+      .slice(0, 4000);
+    submitEnquiry({
+      data: {
+        name: data.name.slice(0, 128),
+        phone: data.phone.slice(0, 32),
+        email: data.email ?? "",
+        eventType: data.eventType?.slice(0, 128),
+        eventDate: data.date || undefined,
+        budget: data.budget?.slice(0, 128),
+        message,
+        source: "general",
+        website: "",
+      },
+    }).then(
+      () => trackEvent("enquiry_submitted", { enquiry_source: "custom", source_page: "custom" }),
+      () => undefined,
+    );
+  }
+
   function onSubmit(data: CustomOrderForm) {
     trackEvent("whatsapp_custom_order_click", { source_page: "custom", category: data.service });
     const url = waLink(buildMessage(data));
-    window.open(url, "_blank", "noopener,noreferrer");
+    saveBrief(data);
+    // Open without the noopener feature so a blocked popup is detectable (null),
+    // then cut the opener link by hand. If blocked, go to WhatsApp in this tab.
+    const opened = window.open(url, "_blank");
+    if (opened) opened.opener = null;
+    else window.location.assign(url);
   }
 
   const inputClass =
@@ -188,6 +226,8 @@ function CustomPage() {
               <input
                 {...register("phone")}
                 className={inputClass}
+                type="tel"
+                inputMode="tel"
                 placeholder="+91 ..."
                 autoComplete="tel"
               />
@@ -257,7 +297,8 @@ function CustomPage() {
               <span className="w-5 h-px bg-background/40 group-hover:w-8 transition-all" />
             </button>
             <p className="text-[11px] text-muted mt-4">
-              Opens WhatsApp with your brief pre-filled. Nothing is sent until you tap send.
+              Opens WhatsApp with your brief pre-filled. We also keep a copy so we can follow up if
+              the chat doesn't go through.
             </p>
           </div>
         </form>

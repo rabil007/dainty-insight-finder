@@ -11,11 +11,16 @@ import {
 import { serializeCatalogJsonLd } from "@/lib/catalog-seo";
 import { useSiteContact } from "@/hooks/useSiteContact";
 import { getRootPageData, getHomeGallery, getHomeTestimonials } from "@/lib/api/catalog";
-import momentSaveTheDate from "@/assets/moment-savethedate.jpg";
-import momentBirthday from "@/assets/moment-birthday.jpg";
-import momentProposal from "@/assets/moment-proposal.jpg";
-import momentCouple from "@/assets/moment-couple.jpg";
-import momentReel from "@/assets/moment-reel.jpg";
+import momentSaveTheDate from "@/assets/moment-savethedate-1024.webp";
+import momentSaveTheDateSmall from "@/assets/moment-savethedate-480.webp";
+import momentBirthday from "@/assets/moment-birthday-1024.webp";
+import momentBirthdaySmall from "@/assets/moment-birthday-480.webp";
+import momentProposal from "@/assets/moment-proposal-1024.webp";
+import momentProposalSmall from "@/assets/moment-proposal-480.webp";
+import momentCouple from "@/assets/moment-couple-1024.webp";
+import momentCoupleSmall from "@/assets/moment-couple-480.webp";
+import momentReel from "@/assets/moment-reel-1024.webp";
+import momentReelSmall from "@/assets/moment-reel-480.webp";
 
 export const Route = createFileRoute("/")({
   loader: async () => {
@@ -80,30 +85,35 @@ const moments = [
   {
     title: "Save The Date Shoots",
     image: momentSaveTheDate,
+    srcSet: `${momentSaveTheDateSmall} 480w, ${momentSaveTheDate} 1024w`,
     alt: "Save The Date couple pre-wedding shoot by DaintyHand in Kozhikode Kerala",
     blurb: "Styled couple shoots edited as your save-the-date film & cards.",
   },
   {
     title: "Birthday Surprise Setups",
     image: momentBirthday,
+    srcSet: `${momentBirthdaySmall} 480w, ${momentBirthday} 1024w`,
     alt: "Birthday surprise room floral setup by DaintyHand Perinthalmanna Kerala",
     blurb: "Decor, florals and signage set up while they're away.",
   },
   {
     title: "Proposal Moments",
     image: momentProposal,
+    srcSet: `${momentProposalSmall} 480w, ${momentProposal} 1024w`,
     alt: "Romantic proposal setup with flowers and candlelight in Kerala",
     blurb: "Intimate styled setups for the moment you ask.",
   },
   {
     title: "Couple Content",
     image: momentCouple,
+    srcSet: `${momentCoupleSmall} 480w, ${momentCouple} 1024w`,
     alt: "Editorial couple portrait photo shoot by DaintyHand Malappuram",
     blurb: "Editorial portraits and pre-wedding content shoots.",
   },
   {
     title: "Memory Reels",
     image: momentReel,
+    srcSet: `${momentReelSmall} 480w, ${momentReel} 1024w`,
     alt: "Cinematic wedding memory video reel by DaintyHand",
     blurb: "Cinematic 30–60s reels from your photos & clips.",
   },
@@ -329,6 +339,9 @@ function Index() {
               >
                 <OptimizedImage
                   src={m.image}
+                  srcSet={m.srcSet}
+                  width={1024}
+                  height={1024}
                   alt={m.alt || m.title}
                   sizes={
                     i === 0 ? "(max-width: 768px) 100vw, 40vw" : "(max-width: 768px) 50vw, 20vw"
