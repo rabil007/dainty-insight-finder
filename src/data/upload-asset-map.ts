@@ -7,7 +7,7 @@ export const categoryImageFiles: Record<string, string> = {
   frames: "gallery-4.jpg",
   albums: "gallery-6.jpg",
   calligraphy: "gallery-3.jpg",
-  celebrations: "gallery-5.jpg",
+  celebrations: "moment-birthday.jpg",
 };
 
 export const productImageFiles: Record<string, string> = {
@@ -29,9 +29,9 @@ export const productImageFiles: Record<string, string> = {
   "memory-book": "gallery-5.jpg",
   "arabic-name-calligraphy": "gallery-3.jpg",
   "event-signage-set": "gallery-5.jpg",
-  "save-the-date-shoot": "service-invitations.jpg",
-  "birthday-surprise-setup": "service-engagement.jpg",
-  "proposal-setup": "service-engagement.jpg",
-  "memory-reel": "gallery-3.jpg",
+  "save-the-date-shoot": "moment-savethedate.jpg",
+  "birthday-surprise-setup": "moment-birthday.jpg",
+  "proposal-setup": "moment-proposal.jpg",
+  "memory-reel": "moment-reel.jpg",
   "nikah-invitation-suite": "service-invitations.jpg",
 };
