@@ -235,7 +235,7 @@ function AdminProductEditPage() {
       <button
         type="button"
         onClick={() => goBackToProducts(router)}
-        className="inline-flex items-center gap-1.5 text-xs text-muted hover:text-foreground mb-5 transition-colors"
+        className="inline-flex min-h-11 items-center gap-1.5 text-sm text-muted hover:text-foreground mb-2 transition-colors"
       >
         <ChevronLeft className="w-3.5 h-3.5" />
         Products
@@ -250,7 +250,7 @@ function AdminProductEditPage() {
             href={`/catalog/${slug}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 text-xs font-medium border border-border rounded-full px-4 py-2 hover:border-foreground transition-colors shrink-0"
+            className="inline-flex min-h-11 items-center gap-2 self-start text-xs font-medium border border-border rounded-full px-4 py-2 hover:border-foreground transition-colors shrink-0 sm:min-h-0"
           >
             View on site ↗
           </a>

@@ -122,7 +122,7 @@ function AdminTestimonialsPage() {
           <Button
             type="button"
             variant="outline"
-            className="h-9"
+            className="h-11 sm:h-9"
             onClick={() => setShowNew((v) => !v)}
           >
             <Plus className="w-4 h-4 mr-2" />

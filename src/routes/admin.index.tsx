@@ -61,7 +61,10 @@ function AdminDashboard() {
             <p className="font-mono text-[10px] uppercase tracking-[0.25em] text-muted">
               Recent enquiries
             </p>
-            <Link to="/admin/enquiries" className="text-xs text-muted hover:text-foreground">
+            <Link
+              to="/admin/enquiries"
+              className="-my-3 inline-flex min-h-11 items-center px-1 text-xs text-muted hover:text-foreground"
+            >
               View all →
             </Link>
           </div>
