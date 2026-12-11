@@ -7,12 +7,13 @@ import { FormErrorBanner } from "@/components/admin/AdminField";
 import { AdminPagePending } from "@/components/admin/AdminSkeleton";
 import { Button } from "@/components/ui/button";
 import { deleteAdminBlogPost, listAdminBlogPosts, toggleAdminBlogPost } from "@/lib/api/admin/blog";
+import { errorMessage } from "@/lib/utils";
 
-function BlogError({ error, reset }: { error: Error; reset: () => void }) {
+function BlogError({ error, reset }: { error: unknown; reset: () => void }) {
   return (
     <div className="space-y-4">
       <h1 className="font-display text-3xl md:text-5xl italic tracking-tight">Blog</h1>
-      <FormErrorBanner message={error.message || "The blog page could not be loaded."} />
+      <FormErrorBanner message={errorMessage(error, "The blog page could not be loaded.")} />
       <Button type="button" variant="outline" onClick={reset}>
         Try again
       </Button>

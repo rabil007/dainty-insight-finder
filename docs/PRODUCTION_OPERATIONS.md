@@ -4,6 +4,7 @@
 
 - `DATABASE_URL`: MySQL connection URL.
 - `ADMIN_SESSION_SECRET`: random secret of at least 32 characters.
+- `TRUSTED_PROXY_HOPS`: optional, default `1`. Number of reverse proxies in front of Node that append to `X-Forwarded-For`. Login and enquiry rate limits key on the right-most trusted hop, so visitors cannot dodge them by sending a fake header. If every visitor starts seeing "Too many enquiries" after a hosting or CDN change, an extra proxy was added: raise this to `2`.
 - `UPLOADS_DIR`: absolute path to the persistent, writable upload directory; optional to the parser for development compatibility, but required operationally for Hostinger persistence.
 - `VITE_SITE_URL`: public HTTPS origin used for canonical and structured-data URLs.
 - `VITE_GA_ID`: optional Google Analytics measurement ID.

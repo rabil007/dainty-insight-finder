@@ -19,7 +19,7 @@ import {
 import { cn } from "@/lib/utils";
 
 const searchSchema = z.object({
-  status: z.enum(ENQUIRY_STATUSES).or(z.literal("all")).catch("all"),
+  status: z.enum(ENQUIRY_STATUSES).or(z.literal("all")).default("all").catch("all"),
   q: z.string().optional().catch(""),
 });
 

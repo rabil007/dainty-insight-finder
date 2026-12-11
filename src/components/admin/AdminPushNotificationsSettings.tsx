@@ -32,8 +32,7 @@ type UiState = {
 };
 
 type ActionResult =
-  | { ok: true }
-  | { ok: false; error: string; diagnostic?: PushDeliveryDiagnostic };
+  { ok: true } | { ok: false; error: string; diagnostic?: PushDeliveryDiagnostic };
 
 function statusLabelFor(state: Omit<UiState, "statusLabel">): string {
   if (state.browser === "needs_install") {

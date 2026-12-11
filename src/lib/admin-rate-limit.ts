@@ -68,15 +68,34 @@ export function nextFailureState(
   };
 }
 
-export function clientIpFromHeaders(headers: { get(name: string): string | null | undefined }) {
-  const forwarded = headers.get("x-forwarded-for");
-  if (forwarded) {
-    const first = forwarded.split(",")[0]?.trim();
-    if (first) return first.slice(0, 128);
+/**
+ * Resolve the client IP without trusting values the client can set.
+ *
+ * Each trusted reverse proxy appends the address it received the request from
+ * to X-Forwarded-For, so only the right-most `trustedHops` entries are reliable.
+ * Anything to the left can be forged by the client and is ignored. With no
+ * trusted proxies (or no header) the socket address is used.
+ */
+export function resolveClientIp({
+  forwardedFor,
+  socketIp,
+  trustedHops,
+}: {
+  forwardedFor: string | null | undefined;
+  socketIp: string | null | undefined;
+  trustedHops: number;
+}) {
+  if (trustedHops > 0 && forwardedFor) {
+    const hops = forwardedFor
+      .split(",")
+      .map((hop) => hop.trim())
+      .filter(Boolean);
+    const candidate = hops.length >= trustedHops ? hops[hops.length - trustedHops] : hops[0];
+    if (candidate) return candidate.slice(0, 128);
   }
 
-  const realIp = headers.get("x-real-ip")?.trim();
-  if (realIp) return realIp.slice(0, 128);
+  const socket = socketIp?.trim();
+  if (socket) return socket.slice(0, 128);
 
   return "unknown";
 }

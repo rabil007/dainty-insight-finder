@@ -3,11 +3,11 @@ import { describe, expect, it } from "vitest";
 import {
   RATE_LIMITS,
   buildAttemptKeys,
-  clientIpFromHeaders,
   isRateLimited,
   isStaleRateLimitRecord,
   nextFailureState,
   normalizeRateLimitEmail,
+  resolveClientIp,
 } from "@/lib/admin-rate-limit";
 
 const now = 1_700_000_000_000;
@@ -66,14 +66,39 @@ describe("rate-limit evaluation", () => {
   });
 });
 
-describe("clientIpFromHeaders", () => {
-  it("uses the first x-forwarded-for hop", () => {
-    const headers = new Headers({ "x-forwarded-for": "203.0.113.8, 10.0.0.1" });
-    expect(clientIpFromHeaders(headers)).toBe("203.0.113.8");
+describe("resolveClientIp", () => {
+  it("takes the hop added by the trusted proxy, not the client-supplied one", () => {
+    expect(
+      resolveClientIp({
+        forwardedFor: "1.2.3.4, 203.0.113.8",
+        socketIp: "10.0.0.1",
+        trustedHops: 1,
+      }),
+    ).toBe("203.0.113.8");
   });
 
-  it("falls back to x-real-ip and then unknown", () => {
-    expect(clientIpFromHeaders(new Headers({ "x-real-ip": "198.51.100.4" }))).toBe("198.51.100.4");
-    expect(clientIpFromHeaders(new Headers())).toBe("unknown");
+  it("supports more than one trusted proxy", () => {
+    expect(
+      resolveClientIp({
+        forwardedFor: "1.2.3.4, 203.0.113.8, 10.0.0.2",
+        socketIp: "10.0.0.1",
+        trustedHops: 2,
+      }),
+    ).toBe("203.0.113.8");
+  });
+
+  it("ignores the header when no proxy is trusted", () => {
+    expect(
+      resolveClientIp({ forwardedFor: "1.2.3.4", socketIp: "198.51.100.4", trustedHops: 0 }),
+    ).toBe("198.51.100.4");
+  });
+
+  it("falls back to the socket address and then unknown", () => {
+    expect(resolveClientIp({ forwardedFor: null, socketIp: "198.51.100.4", trustedHops: 1 })).toBe(
+      "198.51.100.4",
+    );
+    expect(resolveClientIp({ forwardedFor: undefined, socketIp: undefined, trustedHops: 1 })).toBe(
+      "unknown",
+    );
   });
 });

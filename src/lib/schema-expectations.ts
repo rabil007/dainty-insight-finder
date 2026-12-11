@@ -30,10 +30,7 @@ export type SchemaSnapshot = {
 };
 
 export type SchemaIssueKind =
-  | "missing_table"
-  | "missing_column"
-  | "missing_unique"
-  | "incompatible_column";
+  "missing_table" | "missing_column" | "missing_unique" | "incompatible_column";
 
 export type SchemaIssue = {
   kind: SchemaIssueKind;

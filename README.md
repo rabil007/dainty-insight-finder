@@ -44,6 +44,10 @@ ADMIN_PASSWORD=choose-a-strong-password
 # Default on Hostinger: ../uploads next to the nodejs app folder
 # UPLOADS_DIR=/absolute/path/to/uploads
 
+# Optional: reverse proxies in front of Node that append to X-Forwarded-For.
+# Rate limits read the client IP from the right-most trusted hop. Default 1.
+# TRUSTED_PROXY_HOPS=1
+
 # Optional analytics
 # VITE_GA_ID=G-XXXXXXXX
 
@@ -70,7 +74,7 @@ npm run db:verify
 npm run db:seed
 ```
 
-`npm run db:migrate` is the Drizzle Kit migrator. **Do not run it on production** until migration history is reconciled. See `docs/database.md`.
+`npm run db:migrate` is the Drizzle Kit migrator. **Do not run it on production** until migration history is reconciled. It (and `db:generate`) refuses to run unless `ALLOW_DRIZZLE_KIT=1` is set. See `docs/database.md`.
 
 Optional: `npm run db:studio` opens Drizzle Studio.
 
