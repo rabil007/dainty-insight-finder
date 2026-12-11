@@ -150,30 +150,30 @@ function AdminServicesPage() {
                   <AccordionTrigger className="flex-1 px-4 py-4 hover:no-underline [&[data-state=open]]:border-b [&[data-state=open]]:border-border">
                     <ServiceSummary service={service} />
                   </AccordionTrigger>
-                  <div className="flex flex-col justify-center gap-1 py-2 pr-3 shrink-0">
+                  <div className="flex flex-col justify-center gap-1 py-2 pr-2 sm:pr-3 shrink-0">
                     <Button
                       type="button"
                       variant="outline"
                       size="sm"
-                      className="h-8 px-2 text-xs"
+                      className="h-11 w-11 p-0 text-xs sm:h-8 sm:w-auto sm:px-2"
                       disabled={!canUp || pageDirty || Boolean(movingId)}
                       aria-label={`Move ${service.title} up`}
                       onClick={() => handleMove(service.id, "up")}
                     >
-                      <ArrowUp className="w-3.5 h-3.5 mr-1" />
-                      {isMoving ? "…" : "Move up"}
+                      <ArrowUp className="w-4 h-4 sm:w-3.5 sm:h-3.5 sm:mr-1" />
+                      <span className="hidden sm:inline">{isMoving ? "…" : "Move up"}</span>
                     </Button>
                     <Button
                       type="button"
                       variant="outline"
                       size="sm"
-                      className="h-8 px-2 text-xs"
+                      className="h-11 w-11 p-0 text-xs sm:h-8 sm:w-auto sm:px-2"
                       disabled={!canDown || pageDirty || Boolean(movingId)}
                       aria-label={`Move ${service.title} down`}
                       onClick={() => handleMove(service.id, "down")}
                     >
-                      <ArrowDown className="w-3.5 h-3.5 mr-1" />
-                      Move down
+                      <ArrowDown className="w-4 h-4 sm:w-3.5 sm:h-3.5 sm:mr-1" />
+                      <span className="hidden sm:inline">Move down</span>
                     </Button>
                   </div>
                 </div>

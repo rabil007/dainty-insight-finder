@@ -128,7 +128,10 @@ function AdminBlogEditor() {
 
   return (
     <div className="max-w-3xl">
-      <Link to="/admin/blog" className="inline-flex items-center gap-1 text-xs text-muted mb-5">
+      <Link
+        to="/admin/blog"
+        className="inline-flex min-h-11 items-center gap-1 text-sm text-muted hover:text-foreground mb-2"
+      >
         <ChevronLeft className="w-4 h-4" /> Blog
       </Link>
       <h1 className="font-display text-3xl md:text-5xl italic mb-7">
@@ -246,9 +249,10 @@ function AdminBlogEditor() {
             rows={3}
           />
         </AdminField>
-        <label className="flex items-center gap-3 text-sm">
+        <label className="flex min-h-11 cursor-pointer items-center gap-3 rounded-xl border border-border px-4 py-3 text-sm">
           <input
             type="checkbox"
+            className="h-5 w-5 shrink-0 accent-foreground"
             checked={isPublished}
             onChange={(event) => {
               setIsPublished(event.target.checked);

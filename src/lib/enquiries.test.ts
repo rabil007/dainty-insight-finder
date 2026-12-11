@@ -5,6 +5,7 @@ import {
   adminEnquiryStatusSchema,
   buildAdminWhatsAppMessage,
   buildVisitorWhatsAppMessage,
+  enquiryHeadingSubtitle,
   enquiryInterestLabel,
   enquiryTelHref,
   isValidEnquiryPhone,
@@ -127,5 +128,24 @@ describe("enquiryInterestLabel", () => {
         source: "contact",
       }),
     ).toBe("Contact page");
+  });
+});
+
+describe("enquiryHeadingSubtitle", () => {
+  it("does not repeat the source label when there is no product or service", () => {
+    expect(
+      enquiryHeadingSubtitle({
+        productNameSnapshot: null,
+        serviceTitleSnapshot: null,
+        source: "general",
+      }),
+    ).toBe("General enquiry");
+    expect(
+      enquiryHeadingSubtitle({
+        productNameSnapshot: "Hamper",
+        serviceTitleSnapshot: null,
+        source: "product",
+      }),
+    ).toBe("Hamper · Product enquiry");
   });
 });

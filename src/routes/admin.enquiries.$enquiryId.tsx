@@ -14,7 +14,7 @@ import {
   ENQUIRY_STATUSES,
   ENQUIRY_STATUS_LABELS,
   buildAdminWhatsAppMessage,
-  enquiryInterestLabel,
+  enquiryHeadingSubtitle,
   enquirySourceLabel,
   enquiryTelHref,
   type EnquiryStatus,
@@ -104,9 +104,7 @@ function AdminEnquiryDetailPage() {
         <h1 className="font-display text-3xl md:text-5xl italic tracking-tight mt-3">
           {enquiry.name}
         </h1>
-        <p className="text-sm text-muted mt-1">
-          {enquiryInterestLabel(enquiry)} · {enquirySourceLabel(enquiry.source)}
-        </p>
+        <p className="text-sm text-muted mt-1">{enquiryHeadingSubtitle(enquiry)}</p>
       </div>
 
       {error ? <AdminActionError message={error} onRetry={() => void saveChanges()} /> : null}
@@ -133,7 +131,10 @@ function AdminEnquiryDetailPage() {
         <Detail
           label="Phone"
           value={
-            <a href={enquiryTelHref(enquiry.phone)} className="underline underline-offset-2">
+            <a
+              href={enquiryTelHref(enquiry.phone)}
+              className="-my-2.5 inline-block py-2.5 underline underline-offset-2"
+            >
               {enquiry.phone}
             </a>
           }
@@ -144,7 +145,7 @@ function AdminEnquiryDetailPage() {
             value={
               <a
                 href={`mailto:${enquiry.email}`}
-                className="underline underline-offset-2 break-all"
+                className="-my-2.5 inline-block py-2.5 underline underline-offset-2 break-all"
               >
                 {enquiry.email}
               </a>

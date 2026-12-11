@@ -218,6 +218,17 @@ export function enquiryInterestLabel(enquiry: {
   return enquirySourceLabel(enquiry.source);
 }
 
+/** "Product name · Product enquiry", without repeating the label when there is no product/service. */
+export function enquiryHeadingSubtitle(enquiry: {
+  productNameSnapshot?: string | null;
+  serviceTitleSnapshot?: string | null;
+  source: string;
+}) {
+  const interest = enquiryInterestLabel(enquiry);
+  const source = enquirySourceLabel(enquiry.source);
+  return interest === source ? source : `${interest} · ${source}`;
+}
+
 export function buildVisitorWhatsAppMessage(input: {
   name: string;
   eventType?: string;
