@@ -10,6 +10,10 @@ import gallery3 from "@/assets/gallery-3.jpg";
 import gallery4 from "@/assets/gallery-4.jpg";
 import gallery5 from "@/assets/gallery-5.jpg";
 import gallery6 from "@/assets/gallery-6.jpg";
+import momentBirthday from "@/assets/moment-birthday.jpg";
+import momentProposal from "@/assets/moment-proposal.jpg";
+import momentReel from "@/assets/moment-reel.jpg";
+import momentSaveTheDate from "@/assets/moment-savethedate.jpg";
 
 export type Category =
   | "hampers"
@@ -92,7 +96,7 @@ const categoryImageMap: Record<Category, string> = {
   frames: gallery4,
   albums: gallery6,
   calligraphy: gallery3,
-  celebrations: gallery5,
+  celebrations: momentBirthday,
 };
 categories.forEach((c) => (c.image = categoryImageMap[c.id]));
 
@@ -388,7 +392,7 @@ export const products: Product[] = [
       "10 edited stills",
       "Save-the-date card design",
     ],
-    image: invitationsImg,
+    image: momentSaveTheDate,
     priceFrom: "₹12,000",
   },
   {
@@ -404,7 +408,7 @@ export const products: Product[] = [
       "Optional hamper add-on",
       "On-site setup + teardown",
     ],
-    image: engagementImg,
+    image: momentBirthday,
     priceFrom: "₹4,500",
   },
   {
@@ -420,7 +424,7 @@ export const products: Product[] = [
       "Ring tray & hamper option",
       "Reel video add-on",
     ],
-    image: engagementImg,
+    image: momentProposal,
     priceFrom: "₹6,500",
   },
   {
@@ -436,7 +440,7 @@ export const products: Product[] = [
       "Two revision rounds",
       "Vertical / square delivery",
     ],
-    image: gallery3,
+    image: momentReel,
     priceFrom: "₹1,500",
   },
   {
