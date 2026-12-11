@@ -213,6 +213,8 @@ export const adminBlogPostSchema = z.object({
   excerpt: z.string().trim().min(1, "Excerpt is required").max(1000),
   content: z.string().trim().min(1, "Content is required"),
   featuredImage: z.string().trim().max(512).optional(),
+  /** New cover photo; when present it replaces featuredImage. */
+  image: imageUploadPayloadSchema.optional(),
   metaTitle: z.string().trim().max(256).optional(),
   metaDescription: z.string().trim().max(1000).optional(),
   isPublished: z.boolean(),

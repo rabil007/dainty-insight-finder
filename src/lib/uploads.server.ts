@@ -18,6 +18,7 @@ import {
   uploadFamilyMatcher,
 } from "@/lib/uploads-path";
 import { logError } from "@/lib/logger.server";
+import type { UploadSubdir } from "@/lib/admin-upload-path";
 
 function getAppRoot() {
   const cwd = process.cwd();
@@ -64,7 +65,7 @@ export function resolveUploadFile(relativePath: string) {
 
 async function mirrorUploadToPublicBundle(
   fullPath: string,
-  subdir: "products" | "categories" | "services",
+  subdir: UploadSubdir,
   filename: string,
 ) {
   const mirrorDir = path.join(getAppRoot(), "dist", "public", "uploads", subdir);
@@ -78,7 +79,7 @@ async function mirrorUploadToPublicBundle(
 
 export async function saveUploadedImageFromPayload(
   payload: { name: string; type: string; data: string },
-  subdir: "products" | "categories" | "services",
+  subdir: UploadSubdir,
 ) {
   const buffer = assertValidImageUpload(payload);
 
