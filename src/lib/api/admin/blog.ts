@@ -9,6 +9,8 @@ import { adminBlogPostSchema } from "@/lib/admin-schemas";
 import { requireAdmin } from "@/lib/auth.server";
 import { clearDataCache } from "@/lib/data.server";
 import { logError } from "@/lib/logger.server";
+import { isValidUploadPath } from "@/lib/admin-upload-path";
+import { deleteUploadedImage, saveUploadedImageFromPayload } from "@/lib/uploads.server";
 
 function isDuplicateKeyError(error: unknown) {
   return error instanceof Error && /duplicate|unique/i.test(error.message);
@@ -50,33 +52,50 @@ export const saveAdminBlogPost = createServerFn({ method: "POST" })
     const existing = id
       ? (await db.select().from(blogPosts).where(eq(blogPosts.id, id)).limit(1))[0]
       : undefined;
+    // Save the new photo first; the old one is removed only after the row points at the new one.
+    const uploadedImagePath = data.image
+      ? await saveUploadedImageFromPayload(data.image, "blog")
+      : null;
     const values = {
       title: data.title,
       slug: data.slug,
       excerpt: data.excerpt,
       content: data.content,
-      featuredImage: data.featuredImage || null,
+      featuredImage: uploadedImagePath ?? (data.featuredImage || null),
       metaTitle: data.metaTitle || null,
       metaDescription: data.metaDescription || null,
       isPublished: data.isPublished,
       publishedAt: data.isPublished ? (existing?.publishedAt ?? new Date()) : null,
     };
 
+    let savedId: number;
     try {
       if (id) {
         await db.update(blogPosts).set(values).where(eq(blogPosts.id, id));
-        clearDataCache();
-        return { id };
+        savedId = id;
+      } else {
+        const result = await db.insert(blogPosts).values(values);
+        const header = Array.isArray(result) ? result[0] : result;
+        savedId = Number((header as { insertId?: number }).insertId);
       }
-      const result = await db.insert(blogPosts).values(values);
-      const header = Array.isArray(result) ? result[0] : result;
-      clearDataCache();
-      return { id: Number((header as { insertId?: number }).insertId) };
     } catch (error) {
+      if (uploadedImagePath) await deleteUploadedImage(uploadedImagePath);
       if (isDuplicateKeyError(error)) throw new Error("A blog post with this slug already exists.");
       logError("admin.blog.save_failed", error);
       throw new Error(BLOG_TABLE_ERROR);
     }
+
+    clearDataCache();
+    // Only delete covers this admin uploaded; pasted links and seed images are left alone.
+    const previousImage = existing?.featuredImage;
+    if (
+      previousImage &&
+      previousImage !== values.featuredImage &&
+      isValidUploadPath(previousImage, "blog")
+    ) {
+      await deleteUploadedImage(previousImage);
+    }
+    return { id: savedId };
   });
 
 export const toggleAdminBlogPost = createServerFn({ method: "POST" })

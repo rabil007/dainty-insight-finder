@@ -1,6 +1,6 @@
 import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
-import { ChevronLeft } from "lucide-react";
-import { useMemo, useState } from "react";
+import { ChevronLeft, ImagePlus, Trash2 } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 import { AdminField, FormErrorBanner } from "@/components/admin/AdminField";
 import { AdminPagePending } from "@/components/admin/AdminSkeleton";
@@ -11,6 +11,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { useUnsavedChangesGuard } from "@/hooks/useUnsavedChangesGuard";
 import { parseAdminBlogPostId } from "@/lib/admin-blog";
 import { adminBlogPostSchema } from "@/lib/admin-schemas";
+import { fileToUploadPayload } from "@/lib/admin-upload-payload";
 import { getAdminBlogPost, saveAdminBlogPost } from "@/lib/api/admin/blog";
 import { errorMessage } from "@/lib/utils";
 
@@ -59,12 +60,29 @@ function AdminBlogEditor() {
   const [saving, setSaving] = useState(false);
   const [savedMessage, setSavedMessage] = useState<string | null>(null);
   const [advancedOpen, setAdvancedOpen] = useState(false);
+  const [imageFile, setImageFile] = useState<File | null>(null);
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const [linkOpen, setLinkOpen] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (!imageFile) {
+      setPreviewUrl(null);
+      return;
+    }
+    const url = URL.createObjectURL(imageFile);
+    setPreviewUrl(url);
+    return () => URL.revokeObjectURL(url);
+  }, [imageFile]);
+
+  const coverSrc = previewUrl ?? (featuredImage.trim() || null);
 
   const isDirty = useMemo(() => {
     if (isNew) {
       return Boolean(
         title ||
         slug ||
+        imageFile ||
         excerpt ||
         content ||
         featuredImage ||
@@ -78,6 +96,7 @@ function AdminBlogEditor() {
       slug !== (post?.slug ?? "") ||
       excerpt !== (post?.excerpt ?? "") ||
       content !== (post?.content ?? "") ||
+      Boolean(imageFile) ||
       featuredImage !== (post?.featuredImage ?? "") ||
       metaTitle !== (post?.metaTitle ?? "") ||
       metaDescription !== (post?.metaDescription ?? "") ||
@@ -87,6 +106,7 @@ function AdminBlogEditor() {
     content,
     excerpt,
     featuredImage,
+    imageFile,
     isNew,
     isPublished,
     metaDescription,
@@ -117,7 +137,8 @@ function AdminBlogEditor() {
     setSaving(true);
     setError(null);
     try {
-      await saveAdminBlogPost({ data: parsed.data });
+      const image = imageFile ? await fileToUploadPayload(imageFile) : undefined;
+      await saveAdminBlogPost({ data: { ...parsed.data, image } });
       setSavedMessage("Saved");
       await router.navigate({ to: "/admin/blog" });
     } catch (cause) {
@@ -214,20 +235,93 @@ function AdminBlogEditor() {
             rows={14}
           />
         </AdminField>
-        <AdminField
-          label="Featured image URL"
-          htmlFor="featuredImage"
-          hint="Optional existing /uploads path or absolute URL."
-        >
-          <Input
-            id="featuredImage"
-            value={featuredImage}
+        <div className="space-y-3">
+          <p className="text-sm font-medium">Cover photo</p>
+          {coverSrc ? (
+            <div className="overflow-hidden rounded-xl border border-border bg-surface/40">
+              <img
+                src={coverSrc}
+                alt="Cover preview"
+                className="aspect-[16/10] w-full object-cover"
+              />
+            </div>
+          ) : null}
+          <input
+            ref={fileInputRef}
+            type="file"
+            className="sr-only"
+            aria-label="Cover photo"
+            accept="image/jpeg,image/png,image/webp"
             onChange={(event) => {
-              setFeaturedImage(event.target.value);
-              setSavedMessage(null);
+              const file = event.target.files?.[0] ?? null;
+              if (file) {
+                setImageFile(file);
+                setSavedMessage(null);
+              }
+              event.target.value = "";
             }}
           />
-        </AdminField>
+          <div className="flex flex-col gap-2 sm:flex-row">
+            <Button
+              type="button"
+              variant="outline"
+              className="min-h-11 flex-1 sm:flex-none"
+              onClick={() => fileInputRef.current?.click()}
+            >
+              <ImagePlus className="w-4 h-4 mr-2" />
+              {coverSrc ? "Replace photo" : "Choose photo"}
+            </Button>
+            {coverSrc ? (
+              <Button
+                type="button"
+                variant="outline"
+                className="min-h-11"
+                onClick={() => {
+                  setImageFile(null);
+                  setFeaturedImage("");
+                  setSavedMessage(null);
+                }}
+              >
+                <Trash2 className="w-4 h-4 mr-2" />
+                Remove photo
+              </Button>
+            ) : null}
+          </div>
+          <p className="text-xs text-muted">
+            {imageFile
+              ? `${imageFile.name} will be uploaded when you save.`
+              : "Optional. Shown as the preview when the post is shared on WhatsApp, Facebook or Google. JPEG, PNG or WebP up to 5 MB."}
+          </p>
+          {!imageFile ? (
+            linkOpen || (featuredImage && !featuredImage.startsWith("/uploads/blog/")) ? (
+              <AdminField
+                label="Image link"
+                htmlFor="featuredImage"
+                hint="An existing /uploads path or a full https:// link."
+              >
+                <Input
+                  id="featuredImage"
+                  inputMode="url"
+                  autoCapitalize="none"
+                  autoCorrect="off"
+                  value={featuredImage}
+                  onChange={(event) => {
+                    setFeaturedImage(event.target.value);
+                    setSavedMessage(null);
+                  }}
+                />
+              </AdminField>
+            ) : (
+              <button
+                type="button"
+                className="inline-flex min-h-11 items-center text-xs text-muted underline underline-offset-2"
+                onClick={() => setLinkOpen(true)}
+              >
+                Use an image link instead
+              </button>
+            )
+          ) : null}
+        </div>
         <AdminField label="SEO title" htmlFor="metaTitle">
           <Input
             id="metaTitle"
