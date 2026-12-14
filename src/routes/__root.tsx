@@ -124,11 +124,9 @@ export const Route = createRootRouteWithContext<{
           content:
             "Custom hampers, bouquets, invitations and celebration services handcrafted with care and shipped across India & worldwide.",
         },
+        // Fallback image only: detail tags (type, size, alt) come from each page,
+        // see src/lib/og-image.ts, so they never contradict a page's own photo.
         { property: "og:image", content: siteUrl("/og-image.jpg") },
-        { property: "og:image:type", content: "image/jpeg" },
-        { property: "og:image:width", content: "1080" },
-        { property: "og:image:height", content: "1080" },
-        { property: "og:image:alt", content: "DaintyHand logo" },
         { name: "twitter:image", content: siteUrl("/og-image.jpg") },
         { name: "theme-color", content: "#fdfbf7" },
         { name: "application-name", content: identity.applicationName },

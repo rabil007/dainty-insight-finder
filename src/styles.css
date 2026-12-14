@@ -118,8 +118,9 @@
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
   }
-  /* Avoid iOS zoom-on-focus by keeping form text at 16px on small screens */
-  @media (max-width: 640px) {
+  /* Avoid iOS zoom-on-focus by keeping form text at 16px on small screens and on
+     touch devices of any width (iPad Safari zooms too, where md:text-sm applies). */
+  @media (max-width: 640px), (pointer: coarse) {
     input,
     select,
     textarea {

@@ -8,6 +8,7 @@ import { site, siteUrl } from "@/lib/site";
 import { useSiteContact } from "@/hooks/useSiteContact";
 import { trackEvent } from "@/lib/analytics";
 import { submitEnquiry } from "@/lib/api/enquiries";
+import { defaultOgImageMeta } from "@/lib/og-image";
 
 const serviceOptions = [
   "Hamper",
@@ -75,7 +76,7 @@ export const Route = createFileRoute("/custom")({
           "Submit your brief for custom hampers, bouquets, invitations, or event styling. We craft bespoke gifts tailored to your budget and story.",
       },
       { property: "og:url", content: siteUrl("/custom") },
-      { property: "og:image", content: siteUrl("/og-image.jpg") },
+      ...defaultOgImageMeta(),
       { name: "twitter:card", content: "summary_large_image" },
     ],
     links: [{ rel: "canonical", href: siteUrl("/custom") }],

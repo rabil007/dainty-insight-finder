@@ -21,6 +21,7 @@ import momentCouple from "@/assets/moment-couple-1024.webp";
 import momentCoupleSmall from "@/assets/moment-couple-480.webp";
 import momentReel from "@/assets/moment-reel-1024.webp";
 import momentReelSmall from "@/assets/moment-reel-480.webp";
+import { defaultOgImageMeta } from "@/lib/og-image";
 
 export const Route = createFileRoute("/")({
   loader: async () => {
@@ -50,7 +51,7 @@ export const Route = createFileRoute("/")({
       },
       { property: "og:type", content: "website" },
       { property: "og:url", content: siteUrl("/") },
-      { property: "og:image", content: siteUrl("/og-image.jpg") },
+      ...defaultOgImageMeta(),
       { property: "og:locale", content: "en_IN" },
       { name: "twitter:card", content: "summary_large_image" },
       {
@@ -62,7 +63,6 @@ export const Route = createFileRoute("/")({
         content:
           "Custom hampers, nikah invitations, save-the-date shoots & surprise setups handcrafted in Perinthalmanna, Kerala.",
       },
-      { name: "twitter:image", content: siteUrl("/og-image.jpg") },
     ],
     links: [{ rel: "canonical", href: siteUrl("/") }],
     scripts: [

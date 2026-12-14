@@ -7,6 +7,7 @@ import { siteUrl } from "@/lib/site";
 import { businessReference } from "@/lib/business-seo";
 import { serializeCatalogJsonLd } from "@/lib/catalog-seo";
 import { useSiteContact } from "@/hooks/useSiteContact";
+import { defaultOgImageMeta } from "@/lib/og-image";
 
 export const Route = createFileRoute("/services")({
   loader: () => getServicesPageDataFn(),
@@ -44,7 +45,7 @@ export const Route = createFileRoute("/services")({
             "Professional celebration services in Malappuram & Kerala: save-the-date couple shoots, surprise birthday setups, proposal styling and cinematic memory reels.",
         },
         { property: "og:url", content: siteUrl("/services") },
-        { property: "og:image", content: siteUrl("/og-image.jpg") },
+        ...defaultOgImageMeta(),
         { name: "twitter:card", content: "summary_large_image" },
       ],
       links: [{ rel: "canonical", href: siteUrl("/services") }],

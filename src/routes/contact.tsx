@@ -5,6 +5,7 @@ import { siteUrl } from "@/lib/site";
 import { businessReference } from "@/lib/business-seo";
 import { useSiteContact } from "@/hooks/useSiteContact";
 import { trackEvent } from "@/lib/analytics";
+import { defaultOgImageMeta } from "@/lib/og-image";
 
 export const Route = createFileRoute("/contact")({
   head: () => ({
@@ -23,7 +24,7 @@ export const Route = createFileRoute("/contact")({
         content: `Get in touch with DaintyHand in Perinthalmanna, Kerala. Enquire on WhatsApp for custom gift hampers, wedding invitation suites, and event styling.`,
       },
       { property: "og:url", content: siteUrl("/contact") },
-      { property: "og:image", content: siteUrl("/og-image.jpg") },
+      ...defaultOgImageMeta(),
       { name: "twitter:card", content: "summary_large_image" },
     ],
     links: [{ rel: "canonical", href: siteUrl("/contact") }],
