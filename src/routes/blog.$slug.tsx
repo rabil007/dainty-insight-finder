@@ -8,6 +8,7 @@ import { useSiteContact } from "@/hooks/useSiteContact";
 import { trackEvent } from "@/lib/analytics";
 import { useEffect } from "react";
 import { getPublishedBlogPost } from "@/lib/api/blog";
+import { ogImageMeta } from "@/lib/og-image";
 
 export const Route = createFileRoute("/blog/$slug")({
   loader: async ({ params }) => {
@@ -29,10 +30,7 @@ export const Route = createFileRoute("/blog/$slug")({
         { property: "og:title", content: `${post.title} — DaintyHand Journal` },
         { property: "og:description", content: post.excerpt },
         { property: "og:url", content: url },
-        {
-          property: "og:image",
-          content: post.image.startsWith("http") ? post.image : siteUrl(post.image),
-        },
+        ...ogImageMeta(post.image, post.title),
         { name: "twitter:card", content: "summary_large_image" },
       ],
       links: [{ rel: "canonical", href: url }],

@@ -5,12 +5,13 @@ import { OptimizedImage, productHeroSizes } from "@/components/ui/optimized-imag
 import { getProductBySlugData } from "@/lib/api/catalog";
 import { normalizeProductDetails } from "@/lib/product-details";
 import { siteUrl } from "@/lib/site";
-import { absoluteProductImage, buildProductStructuredData } from "@/lib/product-schema";
+import { buildProductStructuredData } from "@/lib/product-schema";
 import { getProductSeo, serializeCatalogJsonLd } from "@/lib/catalog-seo";
 import { formatProductPriceFrom } from "@/lib/product-price";
 import { useSiteContact } from "@/hooks/useSiteContact";
 import { trackEvent } from "@/lib/analytics";
 import { useEffect } from "react";
+import { ogImageMeta } from "@/lib/og-image";
 
 export const Route = createFileRoute("/catalog/$slug")({
   loader: async ({ params }) => {
@@ -25,7 +26,6 @@ export const Route = createFileRoute("/catalog/$slug")({
     }
     const url = siteUrl(`/catalog/${product.slug}`);
     const { title, description: metaDescription } = getProductSeo(product);
-    const productImage = absoluteProductImage(product.image);
 
     return {
       meta: [
@@ -34,11 +34,10 @@ export const Route = createFileRoute("/catalog/$slug")({
         { property: "og:title", content: title },
         { property: "og:description", content: metaDescription },
         { property: "og:url", content: url },
-        { property: "og:image", content: productImage },
+        ...ogImageMeta(product.image, product.name),
         { name: "twitter:card", content: "summary_large_image" },
         { name: "twitter:title", content: title },
         { name: "twitter:description", content: metaDescription },
-        { name: "twitter:image", content: productImage },
       ],
       links: [{ rel: "canonical", href: url }],
       scripts: [

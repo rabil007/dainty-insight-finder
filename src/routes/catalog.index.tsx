@@ -15,6 +15,7 @@ import { trackEvent } from "@/lib/analytics";
 import { getPaginationItems, type PaginationItem } from "@/lib/pagination";
 import { formatProductPriceFrom } from "@/lib/product-price";
 import { CATALOG_PAGE_SIZE, getCatalogSeo, serializeCatalogJsonLd } from "@/lib/catalog-seo";
+import { defaultOgImageMeta } from "@/lib/og-image";
 
 const PAGE_SIZE = CATALOG_PAGE_SIZE;
 
@@ -55,7 +56,7 @@ export const Route = createFileRoute("/catalog/")({
         { property: "og:title", content: seo.title },
         { property: "og:description", content: seo.description },
         { property: "og:url", content: url ?? siteUrl("/catalog") },
-        { property: "og:image", content: siteUrl("/og-image.jpg") },
+        ...defaultOgImageMeta(),
         { name: "twitter:card", content: "summary_large_image" },
         { name: "twitter:title", content: seo.title },
         { name: "twitter:description", content: seo.description },

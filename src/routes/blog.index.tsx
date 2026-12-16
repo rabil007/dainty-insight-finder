@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { PageShell } from "@/components/site/PageShell";
 import { siteUrl } from "@/lib/site";
 import { listPublishedBlogPosts } from "@/lib/api/blog";
+import { defaultOgImageMeta } from "@/lib/og-image";
 
 export const Route = createFileRoute("/blog/")({
   loader: () => listPublishedBlogPosts(),
@@ -20,7 +21,7 @@ export const Route = createFileRoute("/blog/")({
           "Inspiration, gift hamper ideas, wedding Nikah invitation design guides, and celebration shoot locations in Kerala from DaintyHand.",
       },
       { property: "og:url", content: siteUrl("/blog") },
-      { property: "og:image", content: siteUrl("/og-image.jpg") },
+      ...defaultOgImageMeta(),
     ],
     links: [{ rel: "canonical", href: siteUrl("/blog") }],
     scripts: [
